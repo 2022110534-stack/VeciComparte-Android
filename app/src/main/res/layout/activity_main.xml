@@ -32,5 +32,29 @@
         android:layout_height="wrap_content"
         android:text="Publicar objeto" />
 
+    <Button
+        android:id="@+id/btnMisSolicitudes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="MIS SOLICITUDES"
+        android:backgroundTint="#673AB7" />
+
+    <Button
+        android:id="@+id/btnMiPerfil"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="MI PERFIL"
+        android:backgroundTint="#673AB7" />
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbarPrincipal"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="#673AB7"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
+
+
+
+
 </LinearLayout>
 

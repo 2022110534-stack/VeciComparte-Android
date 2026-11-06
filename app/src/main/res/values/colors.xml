@@ -2,4 +2,8 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="morado_principal">#673AB7</color>
+    <color name="fondo_claro">#F5F3FF</color>
+    <color name="blanco">#FFFFFF</color>
+    <color name="texto_principal">#212121</color>
 </resources>

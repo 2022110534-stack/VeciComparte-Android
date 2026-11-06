@@ -1,8 +1,67 @@
+
 <resources>
     <string name="app_name">VeciComparte</string>
-    <string name="descripcion_inicio">Comparte, presta y encuentra objetos entre vecinos de tu comunidad.</string>
+
+    <!-- Pantalla principal -->
+    <string name="titulo_inicio">VeciComparte</string>
     <string name="btn_registrarse">Registrarse</string>
     <string name="btn_explorar">Explorar objetos</string>
     <string name="btn_publicar">Publicar objeto</string>
-</resources>
+    <string name="btn_solicitudes">Mis solicitudes</string>
+    <string name="btn_perfil">Mi perfil</string>
 
+    <!-- Registro -->
+    <string name="titulo_registro">Registro de vecino</string>
+    <string name="label_nombre">Nombre completo</string>
+    <string name="hint_nombre">Ingrese su nombre</string>
+    <string name="label_correo">Correo electrónico</string>
+    <string name="hint_correo">ejemplo@gmail.com</string>
+    <string name="label_contrasena">Contraseña</string>
+    <string name="hint_contrasena">Mínimo 6 caracteres</string>
+    <string name="label_confirmar">Confirmar contraseña</string>
+    <string name="hint_confirmar">Repita su contraseña</string>
+    <string name="label_barrio">Seleccione su barrio</string>
+    <string name="aceptar_terminos">Acepto los términos de uso de VeciComparte</string>
+    <string name="btn_registrar">REGISTRARME</string>
+
+    <!-- Publicar objeto -->
+    <string name="titulo_publicar">Publicar objeto</string>
+    <string name="label_objeto">Nombre del objeto</string>
+    <string name="hint_objeto">Ejemplo: Taladro eléctrico</string>
+    <string name="label_descripcion">Descripción del objeto</string>
+    <string name="hint_descripcion">Describe el objeto y sus características</string>
+    <string name="label_categoria">Categoría</string>
+    <string name="label_ubicacion">Ubicación</string>
+    <string name="hint_ubicacion">Ejemplo: Amarilis</string>
+    <string name="label_estado">Estado del objeto</string>
+    <string name="estado_nuevo">Nuevo</string>
+    <string name="estado_bueno">Buen estado</string>
+    <string name="estado_usado">Usado</string>
+    <string name="confirmar_disponibilidad">Confirmo que el objeto está disponible para préstamo</string>
+    <string name="btn_publicar_objeto">PUBLICAR OBJETO</string>
+
+    <!-- Explorar y detalles -->
+    <string name="titulo_explorar">Explorar objetos</string>
+    <string name="titulo_detalle">Detalle del objeto</string>
+    <string name="formato_categoria">Categoría: %1$s</string>
+    <string name="formato_ubicacion">Ubicación: %1$s</string>
+    <string name="btn_solicitar">Solicitar préstamo</string>
+
+    <!-- Solicitudes -->
+    <string name="titulo_mis_solicitudes">Mis solicitudes</string>
+    <string name="titulo_solicitud">Solicitud de préstamo</string>
+    <string name="label_fecha_inicio">Fecha de inicio</string>
+    <string name="label_fecha_fin">Fecha de devolución</string>
+    <string name="label_motivo">Motivo de la solicitud</string>
+    <string name="btn_enviar_solicitud">Enviar solicitud</string>
+
+    <!-- Perfil -->
+    <string name="titulo_perfil">Mi perfil</string>
+    <string name="label_telefono">Teléfono</string>
+    <string name="btn_guardar_perfil">Guardar perfil</string>
+
+    <!-- Menú -->
+    <string name="menu_explorar">Explorar objetos</string>
+    <string name="menu_solicitudes">Mis solicitudes</string>
+    <string name="menu_perfil">Mi perfil</string>
+</resources>

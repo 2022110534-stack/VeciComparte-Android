@@ -1,0 +1,16 @@
+
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/menuExplorar"
+        android:title="@string/menu_explorar" />
+
+    <item
+        android:id="@+id/menuSolicitudes"
+        android:title="@string/menu_solicitudes" />
+
+    <item
+        android:id="@+id/menuPerfil"
+        android:title="@string/menu_perfil" />
+
+</menu>

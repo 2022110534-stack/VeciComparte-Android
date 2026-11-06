@@ -2,17 +2,22 @@
 package pe.edu.udh.vecicomparte;
 
 import android.os.Bundle;
-import android.text.TextUtils;
+import android.util.Patterns;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public class RegistroActivity extends AppCompatActivity {
 
-    EditText etNombre, etCorreo, etContrasena, etConfirmar;
-    Button btnRegistrar;
+    private EditText etNombre, etCorreo, etContrasena, etConfirmar;
+    private Spinner spBarrio;
+    private CheckBox cbTerminos;
+    private Button btnRegistrar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,50 +28,81 @@ public class RegistroActivity extends AppCompatActivity {
         etCorreo = findViewById(R.id.etCorreo);
         etContrasena = findViewById(R.id.etContrasena);
         etConfirmar = findViewById(R.id.etConfirmar);
+        spBarrio = findViewById(R.id.spBarrio);
+        cbTerminos = findViewById(R.id.cbTerminos);
         btnRegistrar = findViewById(R.id.btnRegistrar);
 
-        btnRegistrar.setOnClickListener(v -> registrarUsuario());
+        String[] barrios = {
+                "Seleccione un barrio",
+                "Huánuco",
+                "Amarilis",
+                "Pillco Marca",
+                "La Esperanza",
+                "Otro"
+        };
+
+        ArrayAdapter<String> adaptador = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                barrios
+        );
+
+        adaptador.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        spBarrio.setAdapter(adaptador);
+
+        btnRegistrar.setOnClickListener(v -> validarRegistro());
     }
 
-    private void registrarUsuario() {
+    private void validarRegistro() {
 
         String nombre = etNombre.getText().toString().trim();
         String correo = etCorreo.getText().toString().trim();
         String contrasena = etContrasena.getText().toString();
         String confirmar = etConfirmar.getText().toString();
 
-        if (TextUtils.isEmpty(nombre) ||
-                TextUtils.isEmpty(correo) ||
-                TextUtils.isEmpty(contrasena) ||
-                TextUtils.isEmpty(confirmar)) {
-
-            Toast.makeText(this,
-                    "Complete todos los campos",
-                    Toast.LENGTH_SHORT).show();
+        if (nombre.isEmpty()) {
+            etNombre.setError("Ingrese su nombre");
+            etNombre.requestFocus();
             return;
         }
 
-        if (!android.util.Patterns.EMAIL_ADDRESS
-                .matcher(correo).matches()) {
-            etCorreo.setError("Correo no válido");
+        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+            etCorreo.setError("Ingrese un correo válido");
+            etCorreo.requestFocus();
             return;
         }
 
         if (contrasena.length() < 6) {
-            etContrasena.setError(
-                    "Mínimo 6 caracteres");
+            etContrasena.setError("Mínimo 6 caracteres");
+            etContrasena.requestFocus();
             return;
         }
 
         if (!contrasena.equals(confirmar)) {
-            etConfirmar.setError(
-                    "Las contraseñas no coinciden");
+            etConfirmar.setError("Las contraseñas no coinciden");
+            etConfirmar.requestFocus();
+            return;
+        }
+
+        if (spBarrio.getSelectedItemPosition() == 0) {
+            Toast.makeText(this,
+                    "Seleccione un barrio",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!cbTerminos.isChecked()) {
+            Toast.makeText(this,
+                    "Debe aceptar los términos",
+                    Toast.LENGTH_SHORT).show();
             return;
         }
 
         Toast.makeText(this,
-                "Formulario validado correctamente",
+                "Registro validado correctamente (demostración)",
                 Toast.LENGTH_LONG).show();
     }
 }
-

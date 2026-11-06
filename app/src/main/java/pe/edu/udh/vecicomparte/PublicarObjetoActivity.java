@@ -4,7 +4,9 @@ package pe.edu.udh.vecicomparte;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.Toast;
 
@@ -14,8 +16,10 @@ public class PublicarObjetoActivity extends AppCompatActivity {
 
     private EditText etNombreObjeto;
     private EditText etDescripcionObjeto;
-    private EditText etUbicacion;
-    private Spinner spCategoria;
+    private EditText etUbicacionObjeto;
+    private Spinner spCategoriaObjeto;
+    private RadioGroup rgEstadoObjeto;
+    private CheckBox cbDisponible;
     private Button btnPublicarObjeto;
 
     @Override
@@ -25,16 +29,19 @@ public class PublicarObjetoActivity extends AppCompatActivity {
 
         etNombreObjeto = findViewById(R.id.etNombreObjeto);
         etDescripcionObjeto = findViewById(R.id.etDescripcionObjeto);
-        etUbicacion = findViewById(R.id.etUbicacion);
-        spCategoria = findViewById(R.id.spCategoria);
+        etUbicacionObjeto = findViewById(R.id.etUbicacionObjeto);
+        spCategoriaObjeto = findViewById(R.id.spCategoriaObjeto);
+        rgEstadoObjeto = findViewById(R.id.rgEstadoObjeto);
+        cbDisponible = findViewById(R.id.cbDisponible);
         btnPublicarObjeto = findViewById(R.id.btnPublicarObjeto);
 
         String[] categorias = {
-                "Seleccionar categoría",
+                "Seleccione una categoría",
                 "Herramientas",
-                "Electrodomésticos",
                 "Deportes",
+                "Electrodomésticos",
                 "Libros",
+                "Tecnología",
                 "Otros"
         };
 
@@ -48,16 +55,16 @@ public class PublicarObjetoActivity extends AppCompatActivity {
                 android.R.layout.simple_spinner_dropdown_item
         );
 
-        spCategoria.setAdapter(adaptador);
+        spCategoriaObjeto.setAdapter(adaptador);
 
-        btnPublicarObjeto.setOnClickListener(v -> validarFormulario());
+        btnPublicarObjeto.setOnClickListener(v -> validarPublicacion());
     }
 
-    private void validarFormulario() {
+    private void validarPublicacion() {
 
         String nombre = etNombreObjeto.getText().toString().trim();
         String descripcion = etDescripcionObjeto.getText().toString().trim();
-        String ubicacion = etUbicacion.getText().toString().trim();
+        String ubicacion = etUbicacionObjeto.getText().toString().trim();
 
         if (nombre.isEmpty()) {
             etNombreObjeto.setError("Ingrese el nombre del objeto");
@@ -71,7 +78,7 @@ public class PublicarObjetoActivity extends AppCompatActivity {
             return;
         }
 
-        if (spCategoria.getSelectedItemPosition() == 0) {
+        if (spCategoriaObjeto.getSelectedItemPosition() == 0) {
             Toast.makeText(this,
                     "Seleccione una categoría",
                     Toast.LENGTH_SHORT).show();
@@ -79,14 +86,27 @@ public class PublicarObjetoActivity extends AppCompatActivity {
         }
 
         if (ubicacion.isEmpty()) {
-            etUbicacion.setError("Ingrese su ubicación");
-            etUbicacion.requestFocus();
+            etUbicacionObjeto.setError("Ingrese la ubicación");
+            etUbicacionObjeto.requestFocus();
+            return;
+        }
+
+        if (rgEstadoObjeto.getCheckedRadioButtonId() == -1) {
+            Toast.makeText(this,
+                    "Seleccione el estado del objeto",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!cbDisponible.isChecked()) {
+            Toast.makeText(this,
+                    "Confirme que el objeto está disponible",
+                    Toast.LENGTH_SHORT).show();
             return;
         }
 
         Toast.makeText(this,
-                "Formulario validado correctamente",
+                "Publicación validada correctamente (demostración)",
                 Toast.LENGTH_LONG).show();
     }
 }
-
