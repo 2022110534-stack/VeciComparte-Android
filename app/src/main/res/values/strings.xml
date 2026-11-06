@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">VeciComparte</string>
+    <string name="descripcion_inicio">Comparte, presta y encuentra objetos entre vecinos de tu comunidad.</string>
+    <string name="btn_registrarse">Registrarse</string>
+    <string name="btn_explorar">Explorar objetos</string>
+    <string name="btn_publicar">Publicar objeto</string>
+</resources>
+
