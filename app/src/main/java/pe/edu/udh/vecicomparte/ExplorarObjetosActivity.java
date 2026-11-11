@@ -8,16 +8,20 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import pe.edu.udh.vecicomparte.controller.ObjetoController;
+import pe.edu.udh.vecicomparte.model.DatabaseHelper;
 import pe.edu.udh.vecicomparte.model.Objeto;
 import pe.edu.udh.vecicomparte.view.ObjetoAdapter;
 
 public class ExplorarObjetosActivity extends AppCompatActivity {
 
     private RecyclerView recyclerObjetos;
-    private ObjetoController objetoController;
+    private ObjetoAdapter adaptador;
+    private DatabaseHelper databaseHelper;
+    private final List<Objeto> objetos = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,39 +29,23 @@ public class ExplorarObjetosActivity extends AppCompatActivity {
         setContentView(R.layout.activity_explorar_objetos);
 
         recyclerObjetos = findViewById(R.id.recyclerObjetos);
-
         recyclerObjetos.setLayoutManager(
                 new LinearLayoutManager(this)
         );
 
-        objetoController = new ObjetoController();
+        databaseHelper = new DatabaseHelper(this);
 
-        List<Objeto> objetos =
-                objetoController.obtenerObjetos();
-
-        ObjetoAdapter adaptador = new ObjetoAdapter(
+        adaptador = new ObjetoAdapter(
                 objetos,
                 objeto -> {
-
                     Intent intent = new Intent(
                             ExplorarObjetosActivity.this,
                             DetalleObjetoActivity.class
                     );
 
-                    intent.putExtra(
-                            "nombre",
-                            objeto.getNombre()
-                    );
-
-                    intent.putExtra(
-                            "categoria",
-                            objeto.getCategoria()
-                    );
-
-                    intent.putExtra(
-                            "ubicacion",
-                            objeto.getUbicacion()
-                    );
+                    intent.putExtra("nombre", objeto.getNombre());
+                    intent.putExtra("categoria", objeto.getCategoria());
+                    intent.putExtra("ubicacion", objeto.getUbicacion());
 
                     startActivity(intent);
                 }
@@ -65,4 +53,33 @@ public class ExplorarObjetosActivity extends AppCompatActivity {
 
         recyclerObjetos.setAdapter(adaptador);
     }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cargarObjetos();
+    }
+
+    private void cargarObjetos() {
+
+        objetos.clear();
+
+        // Objetos de ejemplo del Hito 1
+        ObjetoController controlador = new ObjetoController();
+        objetos.addAll(controlador.obtenerObjetos());
+
+        // Objetos guardados permanentemente en SQLite
+        objetos.addAll(databaseHelper.obtenerObjetos());
+
+        adaptador.notifyDataSetChanged();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) {
+            databaseHelper.close();
+        }
+        super.onDestroy();
+    }
 }
+

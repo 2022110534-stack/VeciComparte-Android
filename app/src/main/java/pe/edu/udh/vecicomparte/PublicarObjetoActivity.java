@@ -12,6 +12,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import pe.edu.udh.vecicomparte.model.DatabaseHelper;
+import pe.edu.udh.vecicomparte.model.Objeto;
+
 public class PublicarObjetoActivity extends AppCompatActivity {
 
     private EditText etNombreObjeto;
@@ -22,10 +25,14 @@ public class PublicarObjetoActivity extends AppCompatActivity {
     private CheckBox cbDisponible;
     private Button btnPublicarObjeto;
 
+    private DatabaseHelper databaseHelper;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_publicar_objeto);
+
+        databaseHelper = new DatabaseHelper(this);
 
         etNombreObjeto = findViewById(R.id.etNombreObjeto);
         etDescripcionObjeto = findViewById(R.id.etDescripcionObjeto);
@@ -57,10 +64,10 @@ public class PublicarObjetoActivity extends AppCompatActivity {
 
         spCategoriaObjeto.setAdapter(adaptador);
 
-        btnPublicarObjeto.setOnClickListener(v -> validarPublicacion());
+        btnPublicarObjeto.setOnClickListener(v -> publicarObjeto());
     }
 
-    private void validarPublicacion() {
+    private void publicarObjeto() {
 
         String nombre = etNombreObjeto.getText().toString().trim();
         String descripcion = etDescripcionObjeto.getText().toString().trim();
@@ -105,8 +112,36 @@ public class PublicarObjetoActivity extends AppCompatActivity {
             return;
         }
 
-        Toast.makeText(this,
-                "Publicación validada correctamente (demostración)",
-                Toast.LENGTH_LONG).show();
+        String categoria = spCategoriaObjeto
+                .getSelectedItem().toString();
+
+        Objeto nuevoObjeto = new Objeto(
+                nombre,
+                categoria,
+                ubicacion
+        );
+
+        long resultado = databaseHelper.guardarObjeto(nuevoObjeto);
+
+        if (resultado != -1) {
+            Toast.makeText(this,
+                    "Objeto guardado correctamente",
+                    Toast.LENGTH_LONG).show();
+
+            finish();
+        } else {
+            Toast.makeText(this,
+                    "Error al guardar el objeto",
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) {
+            databaseHelper.close();
+        }
+        super.onDestroy();
     }
 }
+
