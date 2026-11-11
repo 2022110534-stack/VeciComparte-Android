@@ -64,11 +64,9 @@ public class ExplorarObjetosActivity extends AppCompatActivity {
 
         objetos.clear();
 
-        // Objetos de ejemplo del Hito 1
         ObjetoController controlador = new ObjetoController();
         objetos.addAll(controlador.obtenerObjetos());
 
-        // Objetos guardados permanentemente en SQLite
         objetos.addAll(databaseHelper.obtenerObjetos());
 
         adaptador.notifyDataSetChanged();
