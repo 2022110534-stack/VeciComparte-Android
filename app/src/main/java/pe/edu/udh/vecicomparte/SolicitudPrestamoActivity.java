@@ -14,6 +14,8 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
+import pe.edu.udh.vecicomparte.model.DatabaseHelper;
+
 public class SolicitudPrestamoActivity extends AppCompatActivity {
 
     private EditText etFechaInicio, etFechaFin, etMotivo;
@@ -23,6 +25,9 @@ public class SolicitudPrestamoActivity extends AppCompatActivity {
     private Calendar fechaInicio;
     private Calendar fechaFin;
 
+    private DatabaseHelper databaseHelper;
+    private String nombreObjeto;
+
     private final SimpleDateFormat formato =
             new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
 
@@ -31,22 +36,25 @@ public class SolicitudPrestamoActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_solicitud_prestamo);
 
+        databaseHelper = new DatabaseHelper(this);
+
         tvObjetoSolicitud = findViewById(R.id.tvObjetoSolicitud);
         etFechaInicio = findViewById(R.id.etFechaInicio);
         etFechaFin = findViewById(R.id.etFechaFin);
         etMotivo = findViewById(R.id.etMotivo);
         btnEnviarSolicitud = findViewById(R.id.btnEnviarSolicitud);
 
-        String objeto = getIntent().getStringExtra("nombre");
+        nombreObjeto = getIntent().getStringExtra("nombre");
 
         tvObjetoSolicitud.setText(
-                "Objeto: " + (objeto != null ? objeto : "No especificado")
+                "Objeto: " + (nombreObjeto != null
+                        ? nombreObjeto : "No especificado")
         );
 
         etFechaInicio.setOnClickListener(v -> seleccionarFecha(true));
         etFechaFin.setOnClickListener(v -> seleccionarFecha(false));
 
-        btnEnviarSolicitud.setOnClickListener(v -> validarSolicitud());
+        btnEnviarSolicitud.setOnClickListener(v -> guardarSolicitud());
     }
 
     private void seleccionarFecha(boolean esInicio) {
@@ -56,18 +64,21 @@ public class SolicitudPrestamoActivity extends AppCompatActivity {
         DatePickerDialog dialogo = new DatePickerDialog(
                 this,
                 (view, anio, mes, dia) -> {
+
                     Calendar seleccionada = Calendar.getInstance();
                     seleccionada.set(anio, mes, dia, 0, 0, 0);
                     seleccionada.set(Calendar.MILLISECOND, 0);
 
                     if (esInicio) {
                         fechaInicio = seleccionada;
-                        etFechaInicio.setText(formato.format(
-                                seleccionada.getTime()));
+                        etFechaInicio.setText(
+                                formato.format(seleccionada.getTime())
+                        );
                     } else {
                         fechaFin = seleccionada;
-                        etFechaFin.setText(formato.format(
-                                seleccionada.getTime()));
+                        etFechaFin.setText(
+                                formato.format(seleccionada.getTime())
+                        );
                     }
                 },
                 hoy.get(Calendar.YEAR),
@@ -85,7 +96,14 @@ public class SolicitudPrestamoActivity extends AppCompatActivity {
         dialogo.show();
     }
 
-    private void validarSolicitud() {
+    private void guardarSolicitud() {
+
+        if (nombreObjeto == null || nombreObjeto.trim().isEmpty()) {
+            Toast.makeText(this,
+                    "No se ha seleccionado un objeto",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         if (fechaInicio == null || fechaFin == null) {
             Toast.makeText(this,
@@ -109,8 +127,31 @@ public class SolicitudPrestamoActivity extends AppCompatActivity {
             return;
         }
 
-        Toast.makeText(this,
-                "Solicitud validada correctamente (simulación)",
-                Toast.LENGTH_LONG).show();
+        long resultado = databaseHelper.guardarSolicitud(
+                nombreObjeto,
+                formato.format(fechaInicio.getTime()),
+                formato.format(fechaFin.getTime()),
+                motivo
+        );
+
+        if (resultado != -1) {
+            Toast.makeText(this,
+                    "Solicitud enviada correctamente",
+                    Toast.LENGTH_LONG).show();
+            finish();
+        } else {
+            Toast.makeText(this,
+                    "Error al guardar la solicitud",
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) {
+            databaseHelper.close();
+        }
+        super.onDestroy();
     }
 }
+
