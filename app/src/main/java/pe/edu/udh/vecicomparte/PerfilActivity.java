@@ -44,14 +44,22 @@ public class PerfilActivity extends AppCompatActivity {
             return;
         }
 
+        if (nombre.length() < 3) {
+            etPerfilNombre.setError("El nombre debe tener mínimo 3 caracteres");
+            etPerfilNombre.requestFocus();
+            return;
+        }
+
         if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
             etPerfilCorreo.setError("Ingrese un correo válido");
             etPerfilCorreo.requestFocus();
             return;
         }
 
-        if (!telefono.matches("[0-9]{9}")) {
-            etPerfilTelefono.setError("Ingrese un teléfono de 9 dígitos");
+        if (!telefono.matches("9[0-9]{8}")) {
+            etPerfilTelefono.setError(
+                    "Ingrese un celular de 9 dígitos que comience con 9"
+            );
             etPerfilTelefono.requestFocus();
             return;
         }
