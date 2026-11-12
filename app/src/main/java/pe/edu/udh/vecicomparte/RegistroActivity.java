@@ -69,6 +69,13 @@ public class RegistroActivity extends AppCompatActivity {
             return;
         }
 
+
+        if (nombre.length() < 3) {
+            etNombre.setError("El nombre debe tener mínimo 3 caracteres");
+            etNombre.requestFocus();
+            return;
+        }
+
         if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
             etCorreo.setError("Ingrese un correo válido");
             etCorreo.requestFocus();
@@ -77,6 +84,30 @@ public class RegistroActivity extends AppCompatActivity {
 
         if (contrasena.length() < 6) {
             etContrasena.setError("Mínimo 6 caracteres");
+            etContrasena.requestFocus();
+            return;
+        }
+
+
+        boolean tieneLetra = false;
+        boolean tieneNumero = false;
+
+        for (int i = 0; i < contrasena.length(); i++) {
+            char caracter = contrasena.charAt(i);
+
+            if (Character.isLetter(caracter)) {
+                tieneLetra = true;
+            }
+
+            if (Character.isDigit(caracter)) {
+                tieneNumero = true;
+            }
+        }
+
+        if (!tieneLetra || !tieneNumero) {
+            etContrasena.setError(
+                    "La contraseña debe contener letras y números"
+            );
             etContrasena.requestFocus();
             return;
         }
