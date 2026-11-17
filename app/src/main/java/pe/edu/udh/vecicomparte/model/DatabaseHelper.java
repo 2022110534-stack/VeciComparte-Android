@@ -67,27 +67,33 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.insert("objetos", null, valores);
     }
 
+
     public List<Objeto> obtenerObjetos() {
 
         List<Objeto> lista = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
 
         try (Cursor cursor = db.rawQuery(
-                "SELECT nombre, categoria, ubicacion FROM objetos",
+                "SELECT id, nombre, categoria, ubicacion FROM objetos ORDER BY id DESC",
                 null
         )) {
 
             while (cursor.moveToNext()) {
-                lista.add(new Objeto(
-                        cursor.getString(0),
+
+                Objeto objeto = new Objeto(
+                        cursor.getInt(0),
                         cursor.getString(1),
-                        cursor.getString(2)
-                ));
+                        cursor.getString(2),
+                        cursor.getString(3)
+                );
+
+                lista.add(objeto);
             }
         }
 
         return lista;
     }
+
 
     public long guardarSolicitud(
             String objeto,
