@@ -136,6 +136,36 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return lista;
     }
 
+    public int actualizarObjeto(int id, String nombre,
+                                String categoria, String ubicacion) {
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues valores = new ContentValues();
+        valores.put("nombre", nombre);
+        valores.put("categoria", categoria);
+        valores.put("ubicacion", ubicacion);
+
+        return db.update(
+                "objetos",
+                valores,
+                "id = ?",
+                new String[]{String.valueOf(id)}
+        );
+    }
+
+    public int eliminarObjeto(int id) {
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        return db.delete(
+                "objetos",
+                "id = ?",
+                new String[]{String.valueOf(id)}
+        );
+    }
+
+
 
 }
 
