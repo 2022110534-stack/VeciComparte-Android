@@ -26,6 +26,7 @@ public class PublicarObjetoActivity extends AppCompatActivity {
     private Button btnPublicarObjeto;
 
     private DatabaseHelper databaseHelper;
+    private int idObjeto = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +64,31 @@ public class PublicarObjetoActivity extends AppCompatActivity {
         );
 
         spCategoriaObjeto.setAdapter(adaptador);
+
+        idObjeto = getIntent().getIntExtra("idObjeto", 0);
+
+        if (idObjeto > 0) {
+            etNombreObjeto.setText(
+                    getIntent().getStringExtra("nombreObjeto")
+            );
+
+            etUbicacionObjeto.setText(
+                    getIntent().getStringExtra("ubicacionObjeto")
+            );
+
+            String categoria = getIntent().getStringExtra("categoriaObjeto");
+
+            if (categoria != null) {
+                for (int i = 0; i < categorias.length; i++) {
+                    if (categorias[i].equals(categoria)) {
+                        spCategoriaObjeto.setSelection(i);
+                        break;
+                    }
+                }
+            }
+
+            btnPublicarObjeto.setText("Guardar cambios");
+        }
 
         btnPublicarObjeto.setOnClickListener(v -> publicarObjeto());
     }
@@ -115,24 +141,46 @@ public class PublicarObjetoActivity extends AppCompatActivity {
         String categoria = spCategoriaObjeto
                 .getSelectedItem().toString();
 
-        Objeto nuevoObjeto = new Objeto(
-                nombre,
-                categoria,
-                ubicacion
-        );
+        if (idObjeto > 0) {
 
-        long resultado = databaseHelper.guardarObjeto(nuevoObjeto);
+            int resultado = databaseHelper.actualizarObjeto(
+                    idObjeto,
+                    nombre,
+                    categoria,
+                    ubicacion
+            );
 
-        if (resultado != -1) {
-            Toast.makeText(this,
-                    "Objeto guardado correctamente",
-                    Toast.LENGTH_LONG).show();
+            if (resultado > 0) {
+                Toast.makeText(this,
+                        "Objeto actualizado correctamente",
+                        Toast.LENGTH_LONG).show();
+                finish();
+            } else {
+                Toast.makeText(this,
+                        "No se pudo actualizar el objeto",
+                        Toast.LENGTH_SHORT).show();
+            }
 
-            finish();
         } else {
-            Toast.makeText(this,
-                    "Error al guardar el objeto",
-                    Toast.LENGTH_SHORT).show();
+
+            Objeto nuevoObjeto = new Objeto(
+                    nombre,
+                    categoria,
+                    ubicacion
+            );
+
+            long resultado = databaseHelper.guardarObjeto(nuevoObjeto);
+
+            if (resultado != -1) {
+                Toast.makeText(this,
+                        "Objeto guardado correctamente",
+                        Toast.LENGTH_LONG).show();
+                finish();
+            } else {
+                Toast.makeText(this,
+                        "Error al guardar el objeto",
+                        Toast.LENGTH_SHORT).show();
+            }
         }
     }
 
@@ -144,4 +192,3 @@ public class PublicarObjetoActivity extends AppCompatActivity {
         super.onDestroy();
     }
 }
-
