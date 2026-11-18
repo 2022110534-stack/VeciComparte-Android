@@ -58,6 +58,15 @@
             android:text="EDITAR OBJETO"
             android:backgroundTint="#009688" />
 
+        <Button
+            android:id="@+id/btnEliminarObjeto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="ELIMINAR OBJETO"
+            android:backgroundTint="#D32F2F" />
+
+
 
     </LinearLayout>
 </ScrollView>

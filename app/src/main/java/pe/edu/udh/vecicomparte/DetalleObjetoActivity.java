@@ -6,6 +6,10 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
+import pe.edu.udh.vecicomparte.model.DatabaseHelper;
+
+
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -27,6 +31,8 @@ public class DetalleObjetoActivity extends AppCompatActivity {
         tvUbicacionDetalle = findViewById(R.id.tvUbicacionDetalle);
         btnSolicitarPrestamo = findViewById(R.id.btnSolicitarPrestamo);
         btnEditarObjeto = findViewById(R.id.btnEditarObjeto);
+        Button btnEliminarObjeto = findViewById(R.id.btnEliminarObjeto);
+
 
         String nombre = getIntent().getStringExtra("nombre");
         String categoria = getIntent().getStringExtra("categoria");
@@ -85,5 +91,48 @@ public class DetalleObjetoActivity extends AppCompatActivity {
 
             startActivity(intent);
         });
+
+        btnEliminarObjeto.setOnClickListener(v -> {
+
+            if (idObjeto <= 0) {
+                Toast.makeText(
+                        this,
+                        "Este objeto no se puede eliminar",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Eliminar objeto")
+                    .setMessage("¿Estás seguro de que deseas eliminar este objeto?")
+                    .setPositiveButton("Eliminar", (dialog, which) -> {
+
+                        try (DatabaseHelper databaseHelper = new DatabaseHelper(this)) {
+
+                            int resultado = databaseHelper.eliminarObjeto(idObjeto);
+
+                            if (resultado > 0) {
+                                Toast.makeText(
+                                        this,
+                                        "Objeto eliminado correctamente",
+                                        Toast.LENGTH_SHORT
+                                ).show();
+
+                                finish();
+                            } else {
+                                Toast.makeText(
+                                        this,
+                                        "No se pudo eliminar el objeto",
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                            }
+                        }
+                    })
+                    .setNegativeButton("Cancelar", null)
+                    .show();
+        });
+
     }
+
 }
