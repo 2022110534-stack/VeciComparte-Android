@@ -1,6 +1,7 @@
 
 package pe.edu.udh.vecicomparte;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
@@ -14,6 +15,7 @@ public class DetalleObjetoActivity extends AppCompatActivity {
     private TextView tvCategoriaDetalle;
     private TextView tvUbicacionDetalle;
     private Button btnSolicitarPrestamo;
+    private Button btnEditarObjeto;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,10 +26,12 @@ public class DetalleObjetoActivity extends AppCompatActivity {
         tvCategoriaDetalle = findViewById(R.id.tvCategoriaDetalle);
         tvUbicacionDetalle = findViewById(R.id.tvUbicacionDetalle);
         btnSolicitarPrestamo = findViewById(R.id.btnSolicitarPrestamo);
+        btnEditarObjeto = findViewById(R.id.btnEditarObjeto);
 
         String nombre = getIntent().getStringExtra("nombre");
         String categoria = getIntent().getStringExtra("categoria");
         String ubicacion = getIntent().getStringExtra("ubicacion");
+        int idObjeto = getIntent().getIntExtra("idObjeto", 0);
 
         tvNombreDetalle.setText(
                 nombre != null ? nombre : "Sin nombre"
@@ -43,14 +47,12 @@ public class DetalleObjetoActivity extends AppCompatActivity {
                         (ubicacion != null ? ubicacion : "No especificada")
         );
 
-
         btnSolicitarPrestamo.setOnClickListener(v -> {
 
-            android.content.Intent intent =
-                    new android.content.Intent(
-                            DetalleObjetoActivity.this,
-                            SolicitudPrestamoActivity.class
-                    );
+            Intent intent = new Intent(
+                    DetalleObjetoActivity.this,
+                    SolicitudPrestamoActivity.class
+            );
 
             intent.putExtra(
                     "nombre",
@@ -60,5 +62,28 @@ public class DetalleObjetoActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        btnEditarObjeto.setOnClickListener(v -> {
+
+            if (idObjeto <= 0) {
+                Toast.makeText(
+                        this,
+                        "Este objeto todavía no tiene un ID válido",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+
+            Intent intent = new Intent(
+                    DetalleObjetoActivity.this,
+                    PublicarObjetoActivity.class
+            );
+
+            intent.putExtra("idObjeto", idObjeto);
+            intent.putExtra("nombreObjeto", nombre);
+            intent.putExtra("categoriaObjeto", categoria);
+            intent.putExtra("ubicacionObjeto", ubicacion);
+
+            startActivity(intent);
+        });
     }
 }

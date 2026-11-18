@@ -50,5 +50,14 @@
             android:text="SOLICITAR PRÉSTAMO"
             android:backgroundTint="#673AB7" />
 
+        <Button
+            android:id="@+id/btnEditarObjeto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="EDITAR OBJETO"
+            android:backgroundTint="#009688" />
+
+
     </LinearLayout>
 </ScrollView>
