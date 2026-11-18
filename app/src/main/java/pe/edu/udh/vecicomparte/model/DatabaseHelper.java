@@ -13,7 +13,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "vecicomparte.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -27,7 +27,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                         "nombre TEXT NOT NULL, " +
                         "categoria TEXT NOT NULL, " +
-                        "ubicacion TEXT NOT NULL)"
+                        "ubicacion TEXT NOT NULL, " +
+                        "descripcion TEXT NOT NULL DEFAULT '', " +
+                        "estado TEXT NOT NULL DEFAULT '', " +
+                        "disponible INTEGER NOT NULL DEFAULT 1)"
         );
 
         crearTablaSolicitudes(db);
@@ -53,6 +56,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 2) {
             crearTablaSolicitudes(db);
         }
+
+        if (oldVersion < 3) {
+            db.execSQL(
+                    "ALTER TABLE objetos ADD COLUMN descripcion TEXT NOT NULL DEFAULT ''"
+            );
+
+            db.execSQL(
+                    "ALTER TABLE objetos ADD COLUMN estado TEXT NOT NULL DEFAULT ''"
+            );
+
+            db.execSQL(
+                    "ALTER TABLE objetos ADD COLUMN disponible INTEGER NOT NULL DEFAULT 1"
+            );
+        }
     }
 
     public long guardarObjeto(Objeto objeto) {
@@ -66,7 +83,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return db.insert("objetos", null, valores);
     }
-
 
     public List<Objeto> obtenerObjetos() {
 
@@ -94,7 +110,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return lista;
     }
 
-
     public long guardarSolicitud(
             String objeto,
             String fechaInicio,
@@ -116,7 +131,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public List<String[]> obtenerSolicitudes() {
 
         List<String[]> lista = new ArrayList<>();
-
         SQLiteDatabase db = getReadableDatabase();
 
         try (Cursor cursor = db.rawQuery(
@@ -170,8 +184,4 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(id)}
         );
     }
-
-
-
 }
-
