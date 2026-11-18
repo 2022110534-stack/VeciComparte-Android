@@ -7,19 +7,32 @@ public class Objeto {
     private final String nombre;
     private final String categoria;
     private final String ubicacion;
+    private final String descripcion;
+    private final String estado;
+    private final boolean disponible;
 
     public Objeto(String nombre, String categoria, String ubicacion) {
-        this.id = 0;
-        this.nombre = nombre;
-        this.categoria = categoria;
-        this.ubicacion = ubicacion;
+        this(0, nombre, categoria, ubicacion, "", "", true);
     }
 
     public Objeto(int id, String nombre, String categoria, String ubicacion) {
+        this(id, nombre, categoria, ubicacion, "", "", true);
+    }
+
+    public Objeto(String nombre, String categoria, String ubicacion,
+                  String descripcion, String estado, boolean disponible) {
+        this(0, nombre, categoria, ubicacion, descripcion, estado, disponible);
+    }
+
+    public Objeto(int id, String nombre, String categoria, String ubicacion,
+                  String descripcion, String estado, boolean disponible) {
         this.id = id;
         this.nombre = nombre;
         this.categoria = categoria;
         this.ubicacion = ubicacion;
+        this.descripcion = descripcion;
+        this.estado = estado;
+        this.disponible = disponible;
     }
 
     public int getId() {
@@ -36,5 +49,17 @@ public class Objeto {
 
     public String getUbicacion() {
         return ubicacion;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public boolean isDisponible() {
+        return disponible;
     }
 }
