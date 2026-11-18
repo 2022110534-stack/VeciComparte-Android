@@ -89,7 +89,10 @@ public class DetalleObjetoActivity extends AppCompatActivity {
             intent.putExtra("categoriaObjeto", categoria);
             intent.putExtra("ubicacionObjeto", ubicacion);
 
+
             startActivity(intent);
+            finish();
+
         });
 
         btnEliminarObjeto.setOnClickListener(v -> {
