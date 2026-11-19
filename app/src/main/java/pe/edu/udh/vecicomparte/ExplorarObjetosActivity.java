@@ -43,9 +43,15 @@ public class ExplorarObjetosActivity extends AppCompatActivity {
                             DetalleObjetoActivity.class
                     );
 
+
+
+                    intent.putExtra("idObjeto", objeto.getId());
                     intent.putExtra("nombre", objeto.getNombre());
                     intent.putExtra("categoria", objeto.getCategoria());
                     intent.putExtra("ubicacion", objeto.getUbicacion());
+                    intent.putExtra("descripcion", objeto.getDescripcion());
+                    intent.putExtra("estado", objeto.getEstado());
+                    intent.putExtra("disponible", objeto.isDisponible());
 
                     startActivity(intent);
                 }

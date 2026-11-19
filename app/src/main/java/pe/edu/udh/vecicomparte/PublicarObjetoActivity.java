@@ -6,6 +6,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.Toast;
@@ -68,6 +69,7 @@ public class PublicarObjetoActivity extends AppCompatActivity {
         idObjeto = getIntent().getIntExtra("idObjeto", 0);
 
         if (idObjeto > 0) {
+
             etNombreObjeto.setText(
                     getIntent().getStringExtra("nombreObjeto")
             );
@@ -86,6 +88,32 @@ public class PublicarObjetoActivity extends AppCompatActivity {
                     }
                 }
             }
+
+            String descripcion = getIntent().getStringExtra("descripcionObjeto");
+            String estado = getIntent().getStringExtra("estadoObjeto");
+            boolean disponible = getIntent().getBooleanExtra("disponibleObjeto", true);
+
+            etDescripcionObjeto.setText(
+                    descripcion != null ? descripcion : ""
+            );
+
+            if (estado != null) {
+                switch (estado) {
+                    case "Nuevo":
+                        rgEstadoObjeto.check(R.id.rbNuevo);
+                        break;
+
+                    case "Buen estado":
+                        rgEstadoObjeto.check(R.id.rbBuenEstado);
+                        break;
+
+                    case "Usado":
+                        rgEstadoObjeto.check(R.id.rbUsado);
+                        break;
+                }
+            }
+
+            cbDisponible.setChecked(disponible);
 
             btnPublicarObjeto.setText("Guardar cambios");
         }
@@ -112,9 +140,11 @@ public class PublicarObjetoActivity extends AppCompatActivity {
         }
 
         if (spCategoriaObjeto.getSelectedItemPosition() == 0) {
-            Toast.makeText(this,
+            Toast.makeText(
+                    this,
                     "Seleccione una categoría",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
@@ -125,31 +155,33 @@ public class PublicarObjetoActivity extends AppCompatActivity {
         }
 
         if (rgEstadoObjeto.getCheckedRadioButtonId() == -1) {
-            Toast.makeText(this,
+            Toast.makeText(
+                    this,
                     "Seleccione el estado del objeto",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
         if (!cbDisponible.isChecked()) {
-            Toast.makeText(this,
+            Toast.makeText(
+                    this,
                     "Confirme que el objeto está disponible",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
-        String categoria = spCategoriaObjeto
-                .getSelectedItem().toString();
+        String categoria = spCategoriaObjeto.getSelectedItem().toString();
 
-        String estado = ((android.widget.RadioButton)
-                findViewById(rgEstadoObjeto.getCheckedRadioButtonId()))
-                .getText().toString();
+        RadioButton radioSeleccionado = findViewById(
+                rgEstadoObjeto.getCheckedRadioButtonId()
+        );
 
+        String estado = radioSeleccionado.getText().toString();
         boolean disponible = cbDisponible.isChecked();
 
-
         if (idObjeto > 0) {
-
 
             int resultado = databaseHelper.actualizarObjeto(
                     idObjeto,
@@ -161,20 +193,23 @@ public class PublicarObjetoActivity extends AppCompatActivity {
                     disponible
             );
 
-
             if (resultado > 0) {
-                Toast.makeText(this,
+                Toast.makeText(
+                        this,
                         "Objeto actualizado correctamente",
-                        Toast.LENGTH_LONG).show();
+                        Toast.LENGTH_LONG
+                ).show();
+
                 finish();
             } else {
-                Toast.makeText(this,
+                Toast.makeText(
+                        this,
                         "No se pudo actualizar el objeto",
-                        Toast.LENGTH_SHORT).show();
+                        Toast.LENGTH_SHORT
+                ).show();
             }
 
         } else {
-
 
             Objeto nuevoObjeto = new Objeto(
                     nombre,
@@ -185,18 +220,22 @@ public class PublicarObjetoActivity extends AppCompatActivity {
                     disponible
             );
 
-
             long resultado = databaseHelper.guardarObjeto(nuevoObjeto);
 
             if (resultado != -1) {
-                Toast.makeText(this,
+                Toast.makeText(
+                        this,
                         "Objeto guardado correctamente",
-                        Toast.LENGTH_LONG).show();
+                        Toast.LENGTH_LONG
+                ).show();
+
                 finish();
             } else {
-                Toast.makeText(this,
+                Toast.makeText(
+                        this,
                         "Error al guardar el objeto",
-                        Toast.LENGTH_SHORT).show();
+                        Toast.LENGTH_SHORT
+                ).show();
             }
         }
     }

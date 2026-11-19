@@ -90,6 +90,23 @@ public class DetalleObjetoActivity extends AppCompatActivity {
             intent.putExtra("ubicacionObjeto", ubicacion);
 
 
+            intent.putExtra(
+                    "descripcionObjeto",
+                    getIntent().getStringExtra("descripcion")
+            );
+
+            intent.putExtra(
+                    "estadoObjeto",
+                    getIntent().getStringExtra("estado")
+            );
+
+            intent.putExtra(
+                    "disponibleObjeto",
+                    getIntent().getBooleanExtra("disponible", true)
+            );
+
+
+
             startActivity(intent);
             finish();
 
