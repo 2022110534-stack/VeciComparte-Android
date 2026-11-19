@@ -70,12 +70,41 @@ public class SolicitudPrestamoActivity extends AppCompatActivity {
                     seleccionada.set(Calendar.MILLISECOND, 0);
 
                     if (esInicio) {
+
                         fechaInicio = seleccionada;
+
                         etFechaInicio.setText(
                                 formato.format(seleccionada.getTime())
                         );
+
+                        if (fechaFin != null &&
+                                fechaFin.before(fechaInicio)) {
+
+                            fechaFin = null;
+                            etFechaFin.setText("");
+
+                            Toast.makeText(
+                                    this,
+                                    "Seleccione nuevamente la fecha de devolución",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+
                     } else {
+
+                        if (fechaInicio != null &&
+                                seleccionada.before(fechaInicio)) {
+
+                            Toast.makeText(
+                                    this,
+                                    "La devolución no puede ser anterior al inicio",
+                                    Toast.LENGTH_LONG
+                            ).show();
+                            return;
+                        }
+
                         fechaFin = seleccionada;
+
                         etFechaFin.setText(
                                 formato.format(seleccionada.getTime())
                         );
@@ -92,37 +121,93 @@ public class SolicitudPrestamoActivity extends AppCompatActivity {
         minimo.set(Calendar.SECOND, 0);
         minimo.set(Calendar.MILLISECOND, 0);
 
+        if (!esInicio && fechaInicio != null &&
+                fechaInicio.after(minimo)) {
+            minimo = (Calendar) fechaInicio.clone();
+        }
+
         dialogo.getDatePicker().setMinDate(minimo.getTimeInMillis());
         dialogo.show();
     }
 
     private void guardarSolicitud() {
 
-        if (nombreObjeto == null || nombreObjeto.trim().isEmpty()) {
-            Toast.makeText(this,
+        if (nombreObjeto == null ||
+                nombreObjeto.trim().isEmpty()) {
+
+            Toast.makeText(
+                    this,
                     "No se ha seleccionado un objeto",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
-        if (fechaInicio == null || fechaFin == null) {
-            Toast.makeText(this,
-                    "Seleccione ambas fechas",
-                    Toast.LENGTH_SHORT).show();
+        if (fechaInicio == null) {
+
+            etFechaInicio.setError("Seleccione la fecha de inicio");
+
+            Toast.makeText(
+                    this,
+                    "Seleccione la fecha de inicio",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        if (fechaFin == null) {
+
+            etFechaFin.setError("Seleccione la fecha de devolución");
+
+            Toast.makeText(
+                    this,
+                    "Seleccione la fecha de devolución",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        Calendar hoy = Calendar.getInstance();
+        hoy.set(Calendar.HOUR_OF_DAY, 0);
+        hoy.set(Calendar.MINUTE, 0);
+        hoy.set(Calendar.SECOND, 0);
+        hoy.set(Calendar.MILLISECOND, 0);
+
+        if (fechaInicio.before(hoy)) {
+
+            Toast.makeText(
+                    this,
+                    "La fecha de inicio no puede ser anterior a hoy",
+                    Toast.LENGTH_LONG
+            ).show();
             return;
         }
 
         if (fechaFin.before(fechaInicio)) {
-            Toast.makeText(this,
+
+            Toast.makeText(
+                    this,
                     "La devolución no puede ser anterior al inicio",
-                    Toast.LENGTH_LONG).show();
+                    Toast.LENGTH_LONG
+            ).show();
             return;
         }
 
         String motivo = etMotivo.getText().toString().trim();
 
         if (motivo.isEmpty()) {
+
             etMotivo.setError("Ingrese el motivo del préstamo");
+            etMotivo.requestFocus();
+            return;
+        }
+
+        if (motivo.length() < 10) {
+
+            etMotivo.setError(
+                    "El motivo debe tener al menos 10 caracteres"
+            );
+
             etMotivo.requestFocus();
             return;
         }
@@ -135,23 +220,32 @@ public class SolicitudPrestamoActivity extends AppCompatActivity {
         );
 
         if (resultado != -1) {
-            Toast.makeText(this,
+
+            Toast.makeText(
+                    this,
                     "Solicitud enviada correctamente",
-                    Toast.LENGTH_LONG).show();
+                    Toast.LENGTH_LONG
+            ).show();
+
             finish();
+
         } else {
-            Toast.makeText(this,
+
+            Toast.makeText(
+                    this,
                     "Error al guardar la solicitud",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 
     @Override
     protected void onDestroy() {
+
         if (databaseHelper != null) {
             databaseHelper.close();
         }
+
         super.onDestroy();
     }
 }
-
