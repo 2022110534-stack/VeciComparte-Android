@@ -1,11 +1,14 @@
 
 package pe.edu.udh.vecicomparte;
 
+import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -23,9 +26,7 @@ public class MisSolicitudesActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mis_solicitudes);
 
-        contenedorSolicitudes =
-                findViewById(R.id.contenedorSolicitudes);
-
+        contenedorSolicitudes = findViewById(R.id.contenedorSolicitudes);
         databaseHelper = new DatabaseHelper(this);
     }
 
@@ -39,8 +40,7 @@ public class MisSolicitudesActivity extends AppCompatActivity {
 
         contenedorSolicitudes.removeAllViews();
 
-        List<String[]> solicitudes =
-                databaseHelper.obtenerSolicitudes();
+        List<String[]> solicitudes = databaseHelper.obtenerSolicitudes();
 
         if (solicitudes.isEmpty()) {
 
@@ -56,11 +56,12 @@ public class MisSolicitudesActivity extends AppCompatActivity {
 
         for (String[] solicitud : solicitudes) {
 
-            String objeto = solicitud[0];
-            String fechaInicio = solicitud[1];
-            String fechaFin = solicitud[2];
-            String motivo = solicitud[3];
-            String estado = solicitud[4];
+            int idSolicitud = Integer.parseInt(solicitud[0]);
+            String objeto = solicitud[1];
+            String fechaInicio = solicitud[2];
+            String fechaFin = solicitud[3];
+            String motivo = solicitud[4];
+            String estado = solicitud[5];
 
             LinearLayout tarjeta = new LinearLayout(this);
             tarjeta.setOrientation(LinearLayout.VERTICAL);
@@ -115,16 +116,116 @@ public class MisSolicitudesActivity extends AppCompatActivity {
             tarjeta.addView(tvFechaFin);
             tarjeta.addView(tvMotivo);
 
+            if (estado.equalsIgnoreCase("Pendiente")) {
+
+                LinearLayout contenedorBotones = new LinearLayout(this);
+                contenedorBotones.setOrientation(LinearLayout.HORIZONTAL);
+
+                contenedorBotones.setPadding(0, 20, 0, 0);
+
+                Button btnAprobar = new Button(this);
+                btnAprobar.setText("APROBAR");
+                btnAprobar.setTextColor(Color.WHITE);
+                btnAprobar.setBackgroundTintList(
+                        android.content.res.ColorStateList.valueOf(
+                                Color.rgb(46, 125, 50)
+                        )
+                );
+
+                Button btnRechazar = new Button(this);
+                btnRechazar.setText("RECHAZAR");
+                btnRechazar.setTextColor(Color.WHITE);
+                btnRechazar.setBackgroundTintList(
+                        android.content.res.ColorStateList.valueOf(
+                                Color.rgb(198, 40, 40)
+                        )
+                );
+
+                LinearLayout.LayoutParams parametrosBoton =
+                        new LinearLayout.LayoutParams(
+                                0,
+                                LinearLayout.LayoutParams.WRAP_CONTENT,
+                                1
+                        );
+
+                parametrosBoton.setMargins(0, 0, 8, 0);
+                contenedorBotones.addView(btnAprobar, parametrosBoton);
+
+                LinearLayout.LayoutParams parametrosRechazar =
+                        new LinearLayout.LayoutParams(
+                                0,
+                                LinearLayout.LayoutParams.WRAP_CONTENT,
+                                1
+                        );
+
+                parametrosRechazar.setMargins(8, 0, 0, 0);
+                contenedorBotones.addView(btnRechazar, parametrosRechazar);
+
+                btnAprobar.setOnClickListener(v ->
+                        confirmarCambio(idSolicitud, "Aprobada")
+                );
+
+                btnRechazar.setOnClickListener(v ->
+                        confirmarCambio(idSolicitud, "Rechazada")
+                );
+
+                tarjeta.addView(contenedorBotones);
+            }
+
             contenedorSolicitudes.addView(tarjeta);
         }
     }
 
+    private void confirmarCambio(int idSolicitud, String nuevoEstado) {
+
+        String mensaje;
+
+        if (nuevoEstado.equals("Aprobada")) {
+            mensaje = "¿Deseas aprobar esta solicitud de préstamo?";
+        } else {
+            mensaje = "¿Deseas rechazar esta solicitud de préstamo?";
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Confirmar solicitud")
+                .setMessage(mensaje)
+                .setPositiveButton("CONFIRMAR", (dialog, which) -> {
+
+                    int resultado = databaseHelper.actualizarEstadoSolicitud(
+                            idSolicitud,
+                            nuevoEstado
+                    );
+
+                    if (resultado > 0) {
+
+                        Toast.makeText(
+                                this,
+                                "Solicitud " + nuevoEstado.toLowerCase() + " correctamente",
+                                Toast.LENGTH_SHORT
+                        ).show();
+
+                        mostrarSolicitudes();
+
+                    } else {
+
+                        Toast.makeText(
+                                this,
+                                "No se pudo actualizar la solicitud",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                })
+                .setNegativeButton("CANCELAR", null)
+                .show();
+    }
+
     @Override
     protected void onDestroy() {
+
         if (databaseHelper != null) {
             databaseHelper.close();
         }
+
         super.onDestroy();
     }
 }
-

@@ -141,33 +141,34 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.insert("solicitudes", null, valores);
     }
 
+
     public List<String[]> obtenerSolicitudes() {
 
         List<String[]> lista = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
 
         try (Cursor cursor = db.rawQuery(
-                "SELECT objeto, fecha_inicio, fecha_fin, motivo, estado " +
+                "SELECT id, objeto, fecha_inicio, fecha_fin, motivo, estado " +
                         "FROM solicitudes ORDER BY id DESC",
                 null
         )) {
 
             while (cursor.moveToNext()) {
 
-                String[] solicitud = {
-                        cursor.getString(0),
+                lista.add(new String[]{
+                        String.valueOf(cursor.getInt(0)),
                         cursor.getString(1),
                         cursor.getString(2),
                         cursor.getString(3),
-                        cursor.getString(4)
-                };
-
-                lista.add(solicitud);
+                        cursor.getString(4),
+                        cursor.getString(5)
+                });
             }
         }
 
         return lista;
     }
+
 
 
     public int actualizarObjeto(int id, String nombre,
@@ -222,4 +223,28 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(id)}
         );
     }
+
+    public int actualizarEstadoSolicitud(int id, String nuevoEstado) {
+
+        if (!nuevoEstado.equals("Aprobada") &&
+                !nuevoEstado.equals("Rechazada")) {
+            return 0;
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues valores = new ContentValues();
+        valores.put("estado", nuevoEstado);
+
+        return db.update(
+                "solicitudes",
+                valores,
+                "id = ? AND estado = ?",
+                new String[]{
+                        String.valueOf(id),
+                        "Pendiente"
+                }
+        );
+    }
+
 }
