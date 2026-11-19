@@ -72,6 +72,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+
+
     public long guardarObjeto(Objeto objeto) {
 
         SQLiteDatabase db = getWritableDatabase();
@@ -80,9 +82,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         valores.put("nombre", objeto.getNombre());
         valores.put("categoria", objeto.getCategoria());
         valores.put("ubicacion", objeto.getUbicacion());
+        valores.put("descripcion", objeto.getDescripcion());
+        valores.put("estado", objeto.getEstado());
+        valores.put("disponible", objeto.isDisponible() ? 1 : 0);
 
         return db.insert("objetos", null, valores);
     }
+
+
+
 
     public List<Objeto> obtenerObjetos() {
 
@@ -90,7 +98,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
 
         try (Cursor cursor = db.rawQuery(
-                "SELECT id, nombre, categoria, ubicacion FROM objetos ORDER BY id DESC",
+                "SELECT id, nombre, categoria, ubicacion, descripcion, estado, disponible " +
+                        "FROM objetos ORDER BY id DESC",
                 null
         )) {
 
@@ -100,7 +109,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         cursor.getInt(0),
                         cursor.getString(1),
                         cursor.getString(2),
-                        cursor.getString(3)
+                        cursor.getString(3),
+                        cursor.getString(4),
+                        cursor.getString(5),
+                        cursor.getInt(6) == 1
                 );
 
                 lista.add(objeto);
@@ -109,6 +121,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return lista;
     }
+
 
     public long guardarSolicitud(
             String objeto,
@@ -156,6 +169,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return lista;
     }
 
+
     public int actualizarObjeto(int id, String nombre,
                                 String categoria, String ubicacion) {
 
@@ -173,6 +187,30 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(id)}
         );
     }
+
+    public int actualizarObjeto(int id, String nombre,
+                                String categoria, String ubicacion,
+                                String descripcion, String estado,
+                                boolean disponible) {
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues valores = new ContentValues();
+        valores.put("nombre", nombre);
+        valores.put("categoria", categoria);
+        valores.put("ubicacion", ubicacion);
+        valores.put("descripcion", descripcion);
+        valores.put("estado", estado);
+        valores.put("disponible", disponible ? 1 : 0);
+
+        return db.update(
+                "objetos",
+                valores,
+                "id = ?",
+                new String[]{String.valueOf(id)}
+        );
+    }
+
 
     public int eliminarObjeto(int id) {
 
