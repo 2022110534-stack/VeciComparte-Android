@@ -141,14 +141,26 @@ public class PublicarObjetoActivity extends AppCompatActivity {
         String categoria = spCategoriaObjeto
                 .getSelectedItem().toString();
 
+        String estado = ((android.widget.RadioButton)
+                findViewById(rgEstadoObjeto.getCheckedRadioButtonId()))
+                .getText().toString();
+
+        boolean disponible = cbDisponible.isChecked();
+
+
         if (idObjeto > 0) {
+
 
             int resultado = databaseHelper.actualizarObjeto(
                     idObjeto,
                     nombre,
                     categoria,
-                    ubicacion
+                    ubicacion,
+                    descripcion,
+                    estado,
+                    disponible
             );
+
 
             if (resultado > 0) {
                 Toast.makeText(this,
@@ -163,11 +175,16 @@ public class PublicarObjetoActivity extends AppCompatActivity {
 
         } else {
 
+
             Objeto nuevoObjeto = new Objeto(
                     nombre,
                     categoria,
-                    ubicacion
+                    ubicacion,
+                    descripcion,
+                    estado,
+                    disponible
             );
+
 
             long resultado = databaseHelper.guardarObjeto(nuevoObjeto);
 
