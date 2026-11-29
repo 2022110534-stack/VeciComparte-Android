@@ -12,12 +12,22 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
+import java.util.Base64;
+
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+
+import pe.edu.udh.vecicomparte.model.DatabaseHelper;
+
 public class RegistroActivity extends AppCompatActivity {
 
     private EditText etNombre, etCorreo, etContrasena, etConfirmar;
     private Spinner spBarrio;
     private CheckBox cbTerminos;
     private Button btnRegistrar;
+    private DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,6 +41,8 @@ public class RegistroActivity extends AppCompatActivity {
         spBarrio = findViewById(R.id.spBarrio);
         cbTerminos = findViewById(R.id.cbTerminos);
         btnRegistrar = findViewById(R.id.btnRegistrar);
+
+        databaseHelper = new DatabaseHelper(this);
 
         String[] barrios = {
                 "Seleccione un barrio",
@@ -63,15 +75,8 @@ public class RegistroActivity extends AppCompatActivity {
         String contrasena = etContrasena.getText().toString();
         String confirmar = etConfirmar.getText().toString();
 
-        if (nombre.isEmpty()) {
-            etNombre.setError("Ingrese su nombre");
-            etNombre.requestFocus();
-            return;
-        }
-
-
         if (nombre.length() < 3) {
-            etNombre.setError("El nombre debe tener mínimo 3 caracteres");
+            etNombre.setError("Ingrese un nombre de mínimo 3 caracteres");
             etNombre.requestFocus();
             return;
         }
@@ -87,7 +92,6 @@ public class RegistroActivity extends AppCompatActivity {
             etContrasena.requestFocus();
             return;
         }
-
 
         boolean tieneLetra = false;
         boolean tieneNumero = false;
@@ -119,21 +123,105 @@ public class RegistroActivity extends AppCompatActivity {
         }
 
         if (spBarrio.getSelectedItemPosition() == 0) {
-            Toast.makeText(this,
+            Toast.makeText(
+                    this,
                     "Seleccione un barrio",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
         if (!cbTerminos.isChecked()) {
-            Toast.makeText(this,
+            Toast.makeText(
+                    this,
                     "Debe aceptar los términos",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
 
-        Toast.makeText(this,
-                "Registro validado correctamente (demostración)",
-                Toast.LENGTH_LONG).show();
+        if (databaseHelper.existeCorreo(correo)) {
+            etCorreo.setError("Este correo ya está registrado");
+            etCorreo.requestFocus();
+            return;
+        }
+
+        btnRegistrar.setEnabled(false);
+
+        String barrio = spBarrio.getSelectedItem().toString();
+
+        new Thread(() -> {
+            try {
+                String hash = generarHash(contrasena);
+
+                long resultado = databaseHelper.guardarUsuario(
+                        nombre,
+                        correo,
+                        hash,
+                        barrio
+                );
+
+                runOnUiThread(() -> {
+                    btnRegistrar.setEnabled(true);
+
+                    if (resultado != -1) {
+                        Toast.makeText(
+                                this,
+                                "Usuario registrado correctamente",
+                                Toast.LENGTH_LONG
+                        ).show();
+                        finish();
+                    } else {
+                        etCorreo.setError("No se pudo registrar. Verifique el correo");
+                    }
+                });
+
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    btnRegistrar.setEnabled(true);
+                    Toast.makeText(
+                            this,
+                            "Error al guardar el usuario",
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
+            }
+        }).start();
+    }
+
+    private String generarHash(String contrasena) throws Exception {
+
+        byte[] salt = new byte[16];
+        new SecureRandom().nextBytes(salt);
+
+        PBEKeySpec spec = new PBEKeySpec(
+                contrasena.toCharArray(),
+                salt,
+                120000,
+                256
+        );
+
+        try {
+            SecretKeyFactory factory = SecretKeyFactory.getInstance(
+                    "PBKDF2WithHmacSHA256"
+            );
+
+            byte[] hash = factory.generateSecret(spec).getEncoded();
+
+            return "pbkdf2_sha256:120000:" +
+                    Base64.getEncoder().encodeToString(salt) + ":" +
+                    Base64.getEncoder().encodeToString(hash);
+
+        } finally {
+            spec.clearPassword();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) {
+            databaseHelper.close();
+        }
+        super.onDestroy();
     }
 }
