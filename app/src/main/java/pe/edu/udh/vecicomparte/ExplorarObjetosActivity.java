@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import pe.edu.udh.vecicomparte.controller.ObjetoController;
-import pe.edu.udh.vecicomparte.model.DatabaseHelper;
 import pe.edu.udh.vecicomparte.model.Objeto;
 import pe.edu.udh.vecicomparte.view.ObjetoAdapter;
 
@@ -20,7 +19,7 @@ public class ExplorarObjetosActivity extends AppCompatActivity {
 
     private RecyclerView recyclerObjetos;
     private ObjetoAdapter adaptador;
-    private DatabaseHelper databaseHelper;
+    private ObjetoController controlador;
     private final List<Objeto> objetos = new ArrayList<>();
 
     @Override
@@ -33,7 +32,7 @@ public class ExplorarObjetosActivity extends AppCompatActivity {
                 new LinearLayoutManager(this)
         );
 
-        databaseHelper = new DatabaseHelper(this);
+        controlador = new ObjetoController(this);
 
         adaptador = new ObjetoAdapter(
                 objetos,
@@ -42,8 +41,6 @@ public class ExplorarObjetosActivity extends AppCompatActivity {
                             ExplorarObjetosActivity.this,
                             DetalleObjetoActivity.class
                     );
-
-
 
                     intent.putExtra("idObjeto", objeto.getId());
                     intent.putExtra("nombre", objeto.getNombre());
@@ -67,23 +64,8 @@ public class ExplorarObjetosActivity extends AppCompatActivity {
     }
 
     private void cargarObjetos() {
-
         objetos.clear();
-
-        ObjetoController controlador = new ObjetoController();
         objetos.addAll(controlador.obtenerObjetos());
-
-        objetos.addAll(databaseHelper.obtenerObjetos());
-
         adaptador.notifyDataSetChanged();
     }
-
-    @Override
-    protected void onDestroy() {
-        if (databaseHelper != null) {
-            databaseHelper.close();
-        }
-        super.onDestroy();
-    }
 }
-
