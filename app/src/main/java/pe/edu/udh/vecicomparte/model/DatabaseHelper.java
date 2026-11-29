@@ -9,11 +9,12 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "vecicomparte.db";
-    private static final int DATABASE_VERSION = 4;
+    private static final int DATABASE_VERSION = 5;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -55,12 +56,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "nombre TEXT NOT NULL, " +
                         "correo TEXT NOT NULL UNIQUE, " +
                         "contrasena_hash TEXT NOT NULL, " +
-                        "barrio TEXT NOT NULL)"
+                        "barrio TEXT NOT NULL, " +
+                        "telefono TEXT NOT NULL DEFAULT '')"
         );
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+    public void onUpgrade(
+            SQLiteDatabase db,
+            int oldVersion,
+            int newVersion) {
+
         if (oldVersion < 2) {
             crearTablaSolicitudes(db);
         }
@@ -80,7 +86,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         if (oldVersion < 4) {
-            crearTablaUsuarios(db);
+            db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS usuarios (" +
+                            "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                            "nombre TEXT NOT NULL, " +
+                            "correo TEXT NOT NULL UNIQUE, " +
+                            "contrasena_hash TEXT NOT NULL, " +
+                            "barrio TEXT NOT NULL)"
+            );
+        }
+
+        if (oldVersion < 5) {
+            db.execSQL(
+                    "ALTER TABLE usuarios ADD COLUMN telefono TEXT NOT NULL DEFAULT ''"
+            );
         }
     }
 
@@ -225,7 +244,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         );
     }
 
-    public int actualizarEstadoSolicitud(int id, String nuevoEstado) {
+    public int actualizarEstadoSolicitud(
+            int id,
+            String nuevoEstado) {
+
         if (!nuevoEstado.equals("Aprobada") &&
                 !nuevoEstado.equals("Rechazada")) {
             return 0;
@@ -257,9 +279,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         ContentValues valores = new ContentValues();
         valores.put("nombre", nombre);
-        valores.put("correo", correo.trim().toLowerCase(java.util.Locale.ROOT));
+        valores.put(
+                "correo",
+                correo.trim().toLowerCase(Locale.ROOT)
+        );
         valores.put("contrasena_hash", contrasenaHash);
         valores.put("barrio", barrio);
+        valores.put("telefono", "");
 
         return db.insertWithOnConflict(
                 "usuarios",
@@ -274,7 +300,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         try (Cursor cursor = db.rawQuery(
                 "SELECT id FROM usuarios WHERE correo = ? LIMIT 1",
-                new String[]{correo.trim().toLowerCase(java.util.Locale.ROOT)}
+                new String[]{
+                        correo.trim().toLowerCase(Locale.ROOT)
+                }
         )) {
             return cursor.moveToFirst();
         }
@@ -285,7 +313,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
 
         try (Cursor cursor = db.rawQuery(
-                "SELECT id, nombre, correo, barrio FROM usuarios ORDER BY id DESC",
+                "SELECT id, nombre, correo, barrio, telefono " +
+                        "FROM usuarios ORDER BY id DESC",
                 null
         )) {
             while (cursor.moveToNext()) {
@@ -293,11 +322,61 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         String.valueOf(cursor.getInt(0)),
                         cursor.getString(1),
                         cursor.getString(2),
-                        cursor.getString(3)
+                        cursor.getString(3),
+                        cursor.getString(4)
                 });
             }
         }
 
         return lista;
+    }
+
+    public String[] obtenerUsuarioPorId(int id) {
+        SQLiteDatabase db = getReadableDatabase();
+
+        try (Cursor cursor = db.rawQuery(
+                "SELECT id, nombre, correo, barrio, telefono " +
+                        "FROM usuarios WHERE id = ?",
+                new String[]{String.valueOf(id)}
+        )) {
+            if (cursor.moveToFirst()) {
+                return new String[]{
+                        String.valueOf(cursor.getInt(0)),
+                        cursor.getString(1),
+                        cursor.getString(2),
+                        cursor.getString(3),
+                        cursor.getString(4)
+                };
+            }
+        }
+
+        return null;
+    }
+
+    public int actualizarPerfil(
+            int id,
+            String nombre,
+            String correo,
+            String telefono,
+            String barrio) {
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues valores = new ContentValues();
+        valores.put("nombre", nombre.trim());
+        valores.put(
+                "correo",
+                correo.trim().toLowerCase(Locale.ROOT)
+        );
+        valores.put("telefono", telefono.trim());
+        valores.put("barrio", barrio.trim());
+
+        return db.updateWithOnConflict(
+                "usuarios",
+                valores,
+                "id = ?",
+                new String[]{String.valueOf(id)},
+                SQLiteDatabase.CONFLICT_IGNORE
+        );
     }
 }

@@ -1,6 +1,7 @@
 
 package pe.edu.udh.vecicomparte;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Patterns;
 import android.widget.ArrayAdapter;
@@ -12,7 +13,6 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Base64;
 
@@ -140,18 +140,22 @@ public class RegistroActivity extends AppCompatActivity {
             return;
         }
 
-        if (databaseHelper.existeCorreo(correo)) {
-            etCorreo.setError("Este correo ya está registrado");
-            etCorreo.requestFocus();
-            return;
-        }
-
         btnRegistrar.setEnabled(false);
 
         String barrio = spBarrio.getSelectedItem().toString();
 
         new Thread(() -> {
             try {
+
+                if (databaseHelper.existeCorreo(correo)) {
+                    runOnUiThread(() -> {
+                        btnRegistrar.setEnabled(true);
+                        etCorreo.setError("Este correo ya está registrado");
+                        etCorreo.requestFocus();
+                    });
+                    return;
+                }
+
                 String hash = generarHash(contrasena);
 
                 long resultado = databaseHelper.guardarUsuario(
@@ -165,20 +169,36 @@ public class RegistroActivity extends AppCompatActivity {
                     btnRegistrar.setEnabled(true);
 
                     if (resultado != -1) {
+
+                        SharedPreferences preferencias = getSharedPreferences(
+                                "VeciComparteSesion",
+                                MODE_PRIVATE
+                        );
+
+                        preferencias.edit()
+                                .putInt("usuarioId", (int) resultado)
+                                .apply();
+
                         Toast.makeText(
                                 this,
                                 "Usuario registrado correctamente",
                                 Toast.LENGTH_LONG
                         ).show();
+
                         finish();
+
                     } else {
-                        etCorreo.setError("No se pudo registrar. Verifique el correo");
+                        etCorreo.setError(
+                                "No se pudo registrar. Verifique el correo"
+                        );
+                        etCorreo.requestFocus();
                     }
                 });
 
             } catch (Exception e) {
                 runOnUiThread(() -> {
                     btnRegistrar.setEnabled(true);
+
                     Toast.makeText(
                             this,
                             "Error al guardar el usuario",
@@ -222,6 +242,7 @@ public class RegistroActivity extends AppCompatActivity {
         if (databaseHelper != null) {
             databaseHelper.close();
         }
+
         super.onDestroy();
     }
 }
