@@ -2,10 +2,12 @@
 package pe.edu.udh.vecicomparte;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,16 +15,47 @@ import androidx.appcompat.widget.Toolbar;
 
 public class MainActivity extends AppCompatActivity {
 
+    private Button btnIniciarSesionPrincipal;
+    private Button btnCerrarSesion;
+    private Button btnRegistrarse;
+    private Button btnMiPerfil;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        Button btnRegistrarse = findViewById(R.id.btnRegistrarse);
-        Button btnExplorar = findViewById(R.id.btnExplorar);
-        Button btnPublicar = findViewById(R.id.btnPublicar);
-        Button btnMisSolicitudes = findViewById(R.id.btnMisSolicitudes);
-        Button btnMiPerfil = findViewById(R.id.btnMiPerfil);
+        btnIniciarSesionPrincipal =
+                findViewById(R.id.btnIniciarSesionPrincipal);
+
+        btnCerrarSesion =
+                findViewById(R.id.btnCerrarSesion);
+
+        btnRegistrarse =
+                findViewById(R.id.btnRegistrarse);
+
+        Button btnExplorar =
+                findViewById(R.id.btnExplorar);
+
+        Button btnPublicar =
+                findViewById(R.id.btnPublicar);
+
+        Button btnMisSolicitudes =
+                findViewById(R.id.btnMisSolicitudes);
+
+        btnMiPerfil =
+                findViewById(R.id.btnMiPerfil);
+
+        Toolbar toolbar =
+                findViewById(R.id.toolbarPrincipal);
+
+        setSupportActionBar(toolbar);
+
+        btnIniciarSesionPrincipal.setOnClickListener(v ->
+                abrirPantalla(LoginActivity.class));
+
+        btnCerrarSesion.setOnClickListener(v ->
+                cerrarSesion());
 
         btnRegistrarse.setOnClickListener(v ->
                 abrirPantalla(RegistroActivity.class));
@@ -30,17 +63,90 @@ public class MainActivity extends AppCompatActivity {
         btnExplorar.setOnClickListener(v ->
                 abrirPantalla(ExplorarObjetosActivity.class));
 
-        btnPublicar.setOnClickListener(v ->
-                abrirPantalla(PublicarObjetoActivity.class));
+        btnPublicar.setOnClickListener(v -> {
+            if (verificarSesion()) {
+                abrirPantalla(PublicarObjetoActivity.class);
+            }
+        });
 
-        btnMisSolicitudes.setOnClickListener(v ->
-                abrirPantalla(MisSolicitudesActivity.class));
+        btnMisSolicitudes.setOnClickListener(v -> {
+            if (verificarSesion()) {
+                abrirPantalla(MisSolicitudesActivity.class);
+            }
+        });
 
-        btnMiPerfil.setOnClickListener(v ->
-                abrirPantalla(PerfilActivity.class));
+        btnMiPerfil.setOnClickListener(v -> {
+            if (verificarSesion()) {
+                abrirPantalla(PerfilActivity.class);
+            }
+        });
 
-        Toolbar toolbar = findViewById(R.id.toolbarPrincipal);
-        setSupportActionBar(toolbar);
+        actualizarBotonesSesion();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        actualizarBotonesSesion();
+    }
+
+    private boolean haySesion() {
+        SharedPreferences preferencias = getSharedPreferences(
+                "VeciComparteSesion",
+                MODE_PRIVATE
+        );
+
+        return preferencias.getInt("usuarioId", -1) != -1;
+    }
+
+    private boolean verificarSesion() {
+        if (haySesion()) {
+            return true;
+        }
+
+        Toast.makeText(
+                this,
+                "Primero debe iniciar sesión",
+                Toast.LENGTH_SHORT
+        ).show();
+
+        abrirPantalla(LoginActivity.class);
+        return false;
+    }
+
+    private void actualizarBotonesSesion() {
+        boolean sesionActiva = haySesion();
+
+        btnIniciarSesionPrincipal.setVisibility(
+                sesionActiva ? Button.GONE : Button.VISIBLE
+        );
+
+        btnRegistrarse.setVisibility(
+                sesionActiva ? Button.GONE : Button.VISIBLE
+        );
+
+        btnCerrarSesion.setVisibility(
+                sesionActiva ? Button.VISIBLE : Button.GONE
+        );
+    }
+
+    private void cerrarSesion() {
+        SharedPreferences preferencias = getSharedPreferences(
+                "VeciComparteSesion",
+                MODE_PRIVATE
+        );
+
+        preferencias.edit()
+                .remove("usuarioId")
+                .apply();
+
+        actualizarBotonesSesion();
+
+        Toast.makeText(
+                this,
+                "Sesión cerrada correctamente",
+                Toast.LENGTH_SHORT
+        ).show();
     }
 
     private void abrirPantalla(Class<?> destino) {
@@ -55,7 +161,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+    public boolean onOptionsItemSelected(
+            @NonNull MenuItem item) {
 
         int id = item.getItemId();
 
@@ -65,12 +172,16 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (id == R.id.menuSolicitudes) {
-            abrirPantalla(MisSolicitudesActivity.class);
+            if (verificarSesion()) {
+                abrirPantalla(MisSolicitudesActivity.class);
+            }
             return true;
         }
 
         if (id == R.id.menuPerfil) {
-            abrirPantalla(PerfilActivity.class);
+            if (verificarSesion()) {
+                abrirPantalla(PerfilActivity.class);
+            }
             return true;
         }
 

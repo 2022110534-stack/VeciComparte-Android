@@ -1,50 +1,9 @@
 
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
-    android:padding="24dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="VeciComparte"
-        android:textSize="30sp"
-        android:textStyle="bold" />
-
-    <Button
-        android:id="@+id/btnRegistrarse"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Registrarse" />
-
-    <Button
-        android:id="@+id/btnExplorar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Explorar objetos" />
-
-    <Button
-        android:id="@+id/btnPublicar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Publicar objeto" />
-
-    <Button
-        android:id="@+id/btnMisSolicitudes"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="MIS SOLICITUDES"
-        android:backgroundTint="#673AB7" />
-
-    <Button
-        android:id="@+id/btnMiPerfil"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="MI PERFIL"
-        android:backgroundTint="#673AB7" />
+    android:background="#F7F5FC">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbarPrincipal"
@@ -53,8 +12,81 @@
         android:background="#673AB7"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
 
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="24dp">
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="VeciComparte"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:textColor="#673AB7"
+                android:gravity="center"
+                android:layout_marginBottom="24dp" />
+
+            <Button
+                android:id="@+id/btnIniciarSesionPrincipal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="INICIAR SESIÓN"
+                android:backgroundTint="#673AB7" />
+
+            <Button
+                android:id="@+id/btnRegistrarse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="REGISTRARSE"
+                android:backgroundTint="#673AB7" />
+
+            <Button
+                android:id="@+id/btnExplorar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="EXPLORAR OBJETOS"
+                android:backgroundTint="#673AB7" />
+
+            <Button
+                android:id="@+id/btnPublicar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="PUBLICAR OBJETO"
+                android:backgroundTint="#673AB7" />
+
+            <Button
+                android:id="@+id/btnMisSolicitudes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="MIS SOLICITUDES"
+                android:backgroundTint="#673AB7" />
+
+            <Button
+                android:id="@+id/btnMiPerfil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="MI PERFIL"
+                android:backgroundTint="#673AB7" />
+
+            <Button
+                android:id="@+id/btnCerrarSesion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="CERRAR SESIÓN"
+                android:backgroundTint="#D32F2F"
+                android:visibility="gone"
+                android:layout_marginTop="16dp" />
+
+        </LinearLayout>
+
+    </ScrollView>
 
 </LinearLayout>
-

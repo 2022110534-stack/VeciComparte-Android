@@ -379,4 +379,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 SQLiteDatabase.CONFLICT_IGNORE
         );
     }
+
+    public String[] obtenerCredencialesPorCorreo(String correo) {
+        SQLiteDatabase db = getReadableDatabase();
+
+        try (Cursor cursor = db.rawQuery(
+                "SELECT id, contrasena_hash FROM usuarios WHERE correo = ? LIMIT 1",
+                new String[]{
+                        correo.trim().toLowerCase(java.util.Locale.ROOT)
+                }
+        )) {
+            if (cursor.moveToFirst()) {
+                return new String[]{
+                        String.valueOf(cursor.getInt(0)),
+                        cursor.getString(1)
+                };
+            }
+        }
+
+        return null;
+    }
+
 }
