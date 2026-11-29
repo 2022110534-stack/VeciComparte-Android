@@ -1,47 +1,22 @@
 
 package pe.edu.udh.vecicomparte.controller;
 
-import java.util.ArrayList;
+import android.content.Context;
+
 import java.util.List;
 
+import pe.edu.udh.vecicomparte.model.DatabaseHelper;
 import pe.edu.udh.vecicomparte.model.Objeto;
 
 public class ObjetoController {
 
+    private final DatabaseHelper databaseHelper;
+
+    public ObjetoController(Context context) {
+        databaseHelper = new DatabaseHelper(context);
+    }
+
     public List<Objeto> obtenerObjetos() {
-
-        List<Objeto> objetos = new ArrayList<>();
-
-        objetos.add(new Objeto(
-                "Taladro eléctrico",
-                "Herramientas",
-                "Amarilis"
-        ));
-
-        objetos.add(new Objeto(
-                "Bicicleta",
-                "Deportes",
-                "Huánuco"
-        ));
-
-        objetos.add(new Objeto(
-                "Escalera",
-                "Herramientas",
-                "Pillco Marca"
-        ));
-
-        objetos.add(new Objeto(
-                "Libro de programación",
-                "Libros",
-                "Amarilis"
-        ));
-
-        objetos.add(new Objeto(
-                "Proyector multimedia",
-                "Tecnología",
-                "Huánuco"
-        ));
-
-        return objetos;
+        return databaseHelper.obtenerObjetos();
     }
 }
